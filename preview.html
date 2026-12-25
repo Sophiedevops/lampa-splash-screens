@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Lampa Splash Screens v1.2.1 — Интерактивный стенд</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0d1117;
+      color: #e8eef6;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .panel {
+      width: 92%;
+      max-width: 940px;
+      margin: 28px auto 0 auto;
+      background: rgba(16, 22, 32, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 18px 20px;
+      border-radius: 8px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    .panel h1 {
+      margin: 0 0 6px 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+    }
+    .subtitle {
+      margin: 0 0 16px 0;
+      font-size: 13px;
+      color: #9cb0c9;
+    }
+    .theme-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .tcard {
+      background: #172030;
+      color: #e8eef6;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 5px;
+      cursor: pointer;
+      min-width: 135px;
+      font-size: 13px;
+      text-align: left;
+    }
+    .tcard strong { display: block; font-size: 14px; margin-bottom: 3px; }
+    .tcard span { display: block; font-size: 11px; color: #9cb0c9; }
+    .tcard.active, .tcard:hover { border-color: #38d9ff; background: #1d2b40; }
+    .row { margin: 10px 0; }
+    button, select {
+      background: #1e2636;
+      color: #e8eef6;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      padding: 8px 13px;
+      margin: 3px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover, select:hover { border-color: #38d9ff; }
+    button.primary { background: #0d5c46; border-color: #18f29e; font-weight: 600; }
+    button.accent { background: #3b1c5a; border-color: #ff3dc7; }
+    button.warn { background: #5a2b0d; border-color: #ffaa2b; }
+    .meta {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #9cb0c9;
+    }
+    .note {
+      width: 92%;
+      max-width: 940px;
+      margin: 18px auto;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #9cb0c9;
+      text-align: center;
+    }
+    code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: #d4ffea;
+    }
+    /* Floating mini-toolbar shown on top of active preview/inspect mode */
+    #floatBar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 1000005;
+      background: rgba(8, 12, 18, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: none;
+      text-align: left;
+      font-size: 12px;
+      color: #e8eef6;
+    }
+    #floatBar .frow { margin: 4px 0; white-space: nowrap; }
+    #floatBar button, #floatBar select {
+      padding: 4px 8px;
+      font-size: 12px;
+      margin: 2px;
+    }
+    #floatBar input[type="range"] {
+      vertical-align: middle;
+      width: 140px;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>Lampa Unified Splash v1.2.1 — Интерактивный стенд</h1>
+    <p class="subtitle">6-слойные визуалы (Agnes AI · Cohere · KRAFTON · Synap) + авто-язык Lampa (ru · ua · be · bg · en)</p>
+
+    <div class="theme-grid" id="themeGrid">
+      <button class="tcard active" data-t="biolab"><strong>Biolab</strong><span>ДНК · Клетки · ЭКГ · Сканер</span></button>
+      <button class="tcard" data-t="fire"><strong>Fire / Алхимия</strong><span>Ядро · 3 кольца · Пламя · Угли</span></button>
+      <button class="tcard" data-t="matrix"><strong>Matrix</strong><span>Параллакс · Кибер-пол · HUD</span></button>
+      <button class="tcard" data-t="cosmos"><strong>Cosmos / Warp</strong><span>Туманность · Планета · Кометы</span></button>
+      <button class="tcard" data-t="ocean"><strong>Ocean / Глубина</strong><span>Каустика · Сонар · Медузы</span></button>
+      <button class="tcard" data-t="retro"><strong>Retro / CRT</strong><span>Солнце · Горы · Сетка · VHS</span></button>
+    </div>
+
+    <div class="row">
+      <label>Качество:
+        <select id="qualSel">
+          <option value="ultra">Tier 2: Ultra (60 FPS, все 6 слоёв)</option>
+          <option value="balanced">Tier 1: Balanced (30 FPS, эконом)</option>
+          <option value="lite">Tier 0: Lite (чистый CSS, 0 canvas)</option>
+          <option value="auto">Авто (под устройство)</option>
+        </select>
+      </label>
+      <label>Язык Lampa:
+        <select id="langSel">
+          <option value="ru">Русский (ru)</option>
+          <option value="ua">Українська (ua)</option>
+          <option value="be">Беларуская (be)</option>
+          <option value="bg">Български (bg)</option>
+          <option value="en">English (en)</option>
+        </select>
+      </label>
+      <label>Отладка:
+        <select id="dbgSel">
+          <option value="on">HUD Вкл (FPS / Tier)</option>
+          <option value="off">HUD Выкл</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="row">
+      <button class="primary" id="btnHold">Открыть и удерживать (просмотр)</button>
+      <button class="accent" id="btnShowcase">Авто-показ всех 6 тем (по 5 сек)</button>
+      <button id="btnBoot">Симуляция загрузки Lampa (0→5)</button>
+      <button id="btnPreview4">Превью (4 сек)</button>
+    </div>
+
+    <div class="meta" id="metaLine">Определение устройства...</div>
+  </div>
+
+  <div class="note">
+    Во время открытого экрана в правом верхнем углу появляется <strong>мини-панель</strong>: можно на лету переключать темы, уровень качества (<code>ultra</code> / <code>balanced</code> / <code>lite</code>) и двигать <strong>ползунок прогресса 0–100%</strong>, чтобы увидеть реакцию эффектов (ускорение warp, глубина океана, рост пламени, вспышки и т. д.).<br>
+    Горячие клавиши: <code>←</code> / <code>→</code> смена темы, <code>Esc</code> закрыть.
+  </div>
+
+  <div id="floatBar">
+    <div class="frow">
+      <button id="fbPrev">◀</button>
+      <select id="fbTheme">
+        <option value="biolab">Biolab</option>
+        <option value="fire">Fire</option>
+        <option value="matrix">Matrix</option>
+        <option value="cosmos">Cosmos</option>
+        <option value="ocean">Ocean</option>
+        <option value="retro">Retro</option>
+      </select>
+      <button id="fbNext">▶</button>
+      <select id="fbQual">
+        <option value="ultra">Ultra</option>
+        <option value="balanced">Balanced</option>
+        <option value="lite">Lite</option>
+        <option value="auto">Auto</option>
+      </select>
+      <select id="fbLang">
+        <option value="ru">RU</option>
+        <option value="ua">UA</option>
+        <option value="be">BE</option>
+        <option value="bg">BG</option>
+        <option value="en">EN</option>
+      </select>
+      <button class="warn" id="fbClose">✕</button>
+    </div>
+    <div class="frow">
+      Прогресс: <input type="range" id="fbProg" min="0" max="100" value="35">
+      <span id="fbProgVal">35%</span>
+    </div>
+  </div>
+
+  <script>
+    window.appready = true;
+    window.show_app = true;
+  </script>
+  <script src="lampa-splash.js"></script>
+  <script>
+    (function () {
+      var themes = window.LampaSplash.getThemes();
+      var currentTheme = 'biolab';
+      var currentSession = null;
+      var simTimer = null;
+      var showcaseTimer = null;
+
+      var qualSel = document.getElementById('qualSel');
+      var langSel = document.getElementById('langSel');
+      var dbgSel = document.getElementById('dbgSel');
+      var metaLine = document.getElementById('metaLine');
+      var floatBar = document.getElementById('floatBar');
+      var fbTheme = document.getElementById('fbTheme');
+      var fbQual = document.getElementById('fbQual');
+      var fbLang = document.getElementById('fbLang');
+      var fbProg = document.getElementById('fbProg');
+      var fbProgVal = document.getElementById('fbProgVal');
+      var cards = document.querySelectorAll('.tcard');
+
+      function syncDebug() {
+        try { localStorage.setItem('lampa_splash_debug', dbgSel.value); } catch (e) {}
+      }
+      function syncLang(code) {
+        var resolved = window.LampaSplash.setLang(code);
+        langSel.value = resolved;
+        fbLang.value = resolved;
+        updateMeta();
+      }
+      function updateMeta() {
+        metaLine.textContent = 'Версия: ' + window.LampaSplash.version +
+          ' | Язык: ' + window.LampaSplash.getLang() +
+          ' | Авто-Tier устройства: ' + window.LampaSplash.getTier('auto') +
+          ' | Текущая тема: ' + currentTheme +
+          ' | Выбранный Tier: ' + window.LampaSplash.getTier(qualSel.value);
+      }
+      function highlightCard(id) {
+        currentTheme = id;
+        fbTheme.value = id;
+        for (var i = 0; i < cards.length; i++) {
+          var t = cards[i].getAttribute('data-t');
+          cards[i].className = 'tcard' + (t === id ? ' active' : '');
+        }
+        updateMeta();
+      }
+      function stopTimers() {
+        if (simTimer) { clearInterval(simTimer); simTimer = null; }
+        if (showcaseTimer) { clearInterval(showcaseTimer); showcaseTimer = null; }
+      }
+      function closeAll() {
+        stopTimers();
+        window.LampaSplash.hide(true);
+        currentSession = null;
+        floatBar.style.display = 'none';
+      }
+      function openHold(themeId, quality) {
+        stopTimers();
+        syncDebug();
+        highlightCard(themeId);
+        qualSel.value = quality;
+        fbQual.value = quality;
+        currentSession = window.LampaSplash.preview(themeId, quality, 0);
+        if (currentSession && typeof currentSession.setProgress === 'function') {
+          currentSession.setProgress(Number(fbProg.value));
+        }
+        floatBar.style.display = 'block';
+      }
+      function stepTheme(dir) {
+        var idx = themes.indexOf(currentTheme);
+        if (idx < 0) idx = 0;
+        idx = (idx + dir + themes.length) % themes.length;
+        openHold(themes[idx], fbQual.value);
+      }
+
+      for (var i = 0; i < cards.length; i++) {
+        (function (btn) {
+          btn.onclick = function () {
+            openHold(btn.getAttribute('data-t'), qualSel.value);
+          };
+        })(cards[i]);
+      }
+
+      syncDebug();
+      var initLang = window.LampaSplash.getLang();
+      langSel.value = initLang;
+      fbLang.value = initLang;
+      updateMeta();
+      langSel.onchange = function () { syncLang(langSel.value); };
+      qualSel.onchange = function () { fbQual.value = qualSel.value; updateMeta(); };
+      dbgSel.onchange = syncDebug;
+
+      document.getElementById('btnHold').onclick = function () { openHold(currentTheme, qualSel.value); };
+      document.getElementById('btnPreview4').onclick = function () {
+        stopTimers(); syncDebug();
+        floatBar.style.display = 'none';
+        currentSession = window.LampaSplash.preview(currentTheme, qualSel.value, 4000);
+      };
+      document.getElementById('btnShowcase').onclick = function () {
+        var idx = Math.max(0, themes.indexOf(currentTheme));
+        var tick = 0;
+        openHold(themes[idx], qualSel.value);
+        fbProg.value = 15; fbProgVal.textContent = '15%';
+        if (currentSession) currentSession.setProgress(15);
+        showcaseTimer = setInterval(function () {
+          tick++;
+          if (tick % 5 === 0) {
+            idx = (idx + 1) % themes.length;
+            highlightCard(themes[idx]);
+            fbProg.value = 15; fbProgVal.textContent = '15%';
+            currentSession = window.LampaSplash.preview(themes[idx], fbQual.value, 0);
+            if (currentSession) currentSession.setProgress(15);
+            floatBar.style.display = 'block';
+          } else if (currentSession && !currentSession.destroyed) {
+            var np = Math.min(98, (tick % 5) * 24 + 15);
+            fbProg.value = np; fbProgVal.textContent = np + '%';
+            currentSession.setProgress(np);
+          }
+        }, 1000);
+      };
+      document.getElementById('btnBoot').onclick = function () {
+        stopTimers(); syncDebug();
+        window.show_app = false;
+        floatBar.style.display = 'none';
+        currentSession = window.LampaSplash.show(currentTheme, qualSel.value);
+        var step = 0;
+        simTimer = setInterval(function () {
+          if (!currentSession || currentSession.destroyed) { stopTimers(); return; }
+          if (step <= 5) {
+            currentSession.setStep(step);
+            step++;
+          } else {
+            stopTimers();
+            currentSession.requestFinish(false);
+          }
+        }, 650);
+      };
+
+      fbPrev.onclick = function () { stepTheme(-1); };
+      fbNext.onclick = function () { stepTheme(1); };
+      fbTheme.onchange = function () { openHold(fbTheme.value, fbQual.value); };
+      fbQual.onchange = function () { openHold(fbTheme.value, fbQual.value); };
+      fbLang.onchange = function () { syncLang(fbLang.value); openHold(fbTheme.value, fbQual.value); };
+      fbClose.onclick = closeAll;
+      fbProg.oninput = function () {
+        fbProgVal.textContent = fbProg.value + '%';
+        if (currentSession && !currentSession.destroyed && typeof currentSession.setProgress === 'function') {
+          currentSession.setProgress(Number(fbProg.value));
+        }
+      };
+
+      document.addEventListener('keydown', function (e) {
+        if (floatBar.style.display !== 'block') return;
+        if (e.keyCode === 27) closeAll();
+        else if (e.keyCode === 37) stepTheme(-1);
+        else if (e.keyCode === 39) stepTheme(1);
+      });
+    })();
+  </script>
+</body>
+</html>
