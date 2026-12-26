@@ -1,19 +1,17 @@
-# Lampa Unified Adaptive Splash Plugin (`v1.2.1`)
+# Lampa Unified Adaptive Splash Plugin (`v1.3.0`)
 
 Единый мульти-темный адаптивный экран загрузки для медиацентра **Lampa** на чистом **ES5** — без внешних зависимостей и шрифтов, с максимальной совместимостью со старыми Smart TV (Tizen, WebOS, Android TV WebView, Chromium 47+).
 
 ## Установка в Lampa
 
-Добавьте одну из ссылок в **Настройки → Расширения → Добавить плагин**:
+Скопируйте одну из ссылок и добавьте в **Настройки → Расширения → Добавить плагин**:
 
-- **GitHub Pages (рекомендуется):**
-  ```text
-  https://sophiedevops.github.io/lampa-splash-screens/lampa-splash.js
-  ```
-- **Raw GitHub:**
-  ```text
-  https://raw.githubusercontent.com/Sophiedevops/lampa-splash-screens/main/lampa-splash.js
-  ```
+| Вариант | Ссылка для подключения | Статус |
+| :--- | :--- | :--- |
+| 🥇 **jsDelivr CDN (рекомендуется)** | `https://cdn.jsdelivr.net/gh/Sophiedevops/lampa-splash-screens@main/lampa-splash.js` | `application/javascript`, быстро и надёжно |
+| 🥈 **Githack CDN (резерв)** | `https://raw.githack.com/Sophiedevops/lampa-splash-screens/main/lampa-splash.js` | Зеркало на случай недоступности jsDelivr |
+| 🌐 **GitHub Pages (резерв 2)** | `https://sophiedevops.github.io/lampa-splash-screens/lampa-splash.js` | Прямой HTTPS с правильным MIME |
+| 📄 **GitHub Raw (только просмотр/старые клиенты)** | `https://raw.githubusercontent.com/Sophiedevops/lampa-splash-screens/main/lampa-splash.js` | `text/plain` + `nosniff` |
 
 ## Интерактивный стенд (превью)
 
@@ -21,6 +19,13 @@
 - https://sophiedevops.github.io/lampa-splash-screens/preview.html
 
 Или локально открыть `preview.html` (переключение всех 6 тем, качества `ultra`/`balanced`/`lite`/`auto`, языков `ru`/`ua`/`be`/`bg`/`en`, бессрочный просмотр, авто-показ и ползунок прогресса `0–100%`).
+
+## Защита от сбоев (`v1.3.0` — Unbrickable Release)
+
+- **Boot-loop circuit breaker (`lampa_splash_boot_lock`, 45 сек):** если предыдущий запуск упал или был прерван во время загрузки, на следующем старте плагин сам пропускает заставку, снимает блокировку, не трогает `.welcome`, но оставляет доступ к настройкам — стирать данные приложения больше не требуется.
+- **Корректное завершение и возврат пульта:** перехват `$.fn.fadeOut` сохраняет и гарантированно вызывает callback завершения (`fadeOut(dur, cb)`, `fadeOut(cb)`, `fadeOut({ complete })`), `finishDom()` полностью удаляет `.welcome` и вызывает `Lampa.Keypad.enable()` и `Lampa.Screensaver.enable()`.
+- **Безопасные настройки:** `SettingsApi.onChange` защищён от рекурсии (не вызывает повторный `Lampa.Storage.set()`), кнопка предпросмотра не срабатывает при регистрации.
+- **Anti-OOM на ТВ:** в режиме `auto` все Android/WebView/Smart TV/TV-боксы получают `balanced` (30 FPS, DPR=1), лимит буфера `<canvas>` ограничен `1920×1080` и `DPR <= 1.5`, ускорен stall-guard и добавлен `emergencyCleanup()` в `try/catch`.
 
 ## Темы (6 + случайная)
 
@@ -44,9 +49,9 @@
 
 ## Авто-адаптация (`PerfGuard`)
 
-- **Tier 0 (`lite`)** — старые и слабые ТВ (`NetCast`, старый `Tizen`/`WebOS`, `Android 4–6`, нет `RAF`/`Canvas2D`): чистый CSS без циклов `<canvas>`.
-- **Tier 1 (`balanced`)** — средние ТВ: 1 общий `<canvas>`, 30 FPS, ~45% плотности частиц, DPR=1.
-- **Tier 2 (`ultra`)** — современные устройства: 1 общий `<canvas>`, 60 FPS, DPR до 2, все 6 визуальных слоёв.
+- **Tier 0 (`lite`)** — старые и слабые ТВ (`NetCast`, старый `Tizen`/`WebOS`, `Android 1–7`, нет `RAF`/`Canvas2D`): чистый CSS без циклов `<canvas>`.
+- **Tier 1 (`balanced`)** — Android WebView / TV-боксы / Smart TV: 1 общий `<canvas>`, 30 FPS, ~45% плотности частиц, DPR=1.
+- **Tier 2 (`ultra`)** — современные десктопы (или ручной выбор `ultra`): 1 общий `<canvas>`, 60 FPS, DPR до 1.5 (лимит `1920×1080`), все 6 визуальных слоёв.
 - В режиме **`auto`** живой FPS-регулятор автоматически понижает качество (`2 → 1 → 0`) при просадках кадров.
 
 ## Авто-язык Lampa (5 языков)
@@ -60,8 +65,9 @@
 
 ## Проверка и файлы репозитория
 
-- `lampa-splash.js` — единый плагин (ES5, 0 внешних зависимостей)
+- `lampa-splash.js` — единый плагин (`v1.3.0`, ES5, 0 внешних зависимостей)
 - `preview.html` — интерактивный тестовый стенд
-- `test_harness.js` — автотесты (`node test_harness.js`, **51/51 PASS**)
-- `DIAGNOSIS.md` — разбор ошибок старых прототипов (`biolab-v2-lifecycle.js`)
+- `test_harness.js` — автотесты (`node test_harness.js`, **55/55 PASS**)
+- `CRASH_POSTMORTEM.md` — разбор зависания/краша на реальном устройстве и список исправлений
+- `DIAGNOSIS.md` — разбор ошибок ранних прототипов (`biolab-v2-lifecycle.js`)
 - `VISUAL_COUNCIL.md` — спецификация 6-слойных визуалов
