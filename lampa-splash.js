@@ -1,9 +1,10 @@
 /*!
- * Lampa Unified Multi-Theme Adaptive Splash Plugin v1.2.1
+ * Lampa Unified Multi-Theme Adaptive Splash Plugin v1.3.0
  * Pure ES5 | Zero external deps | Legacy Smart TV safe (Tizen/WebOS/Android TV/Chromium 47+)
  * Themes: matrix | fire | biolab | cosmos | ocean | retro | random
  * Languages (auto-detected from Lampa): ru | ua | be | bg | en
  * Adaptive Tiers: 0=lite (CSS only) | 1=balanced (30 FPS, 1 canvas) | 2=ultra (60 FPS, full FX)
+ * Unbrickable: boot-lock circuit breaker + full .welcome/Keypad/fadeOut cleanup + emergencyCleanup
  */
 (function () {
   'use strict';
@@ -13,7 +14,9 @@
   }
   window.__lampaSplashPlugin = true;
 
-  var VERSION = '1.2.1';
+  var VERSION = '1.3.0';
+  var BOOT_LOCK_KEY = 'lampa_splash_boot_lock';
+  var BOOT_LOCK_TTL_MS = 45000;
   var STORAGE_PREFIX = 'lampa_splash_';
   var STYLE_CRIT_ID = '__lampa_splash_crit__';
   var STYLE_MAIN_ID = '__lampa_splash_css__';
@@ -655,17 +658,17 @@
       }
     } catch (e) {}
 
-    // Very old / low-power Smart TVs or missing native RAF -> Tier 0 (lite CSS)
-    var oldTvRe = /NetCast|SMART-TV|Maple|Tizen\s*[1-3]\.|Web0S.*Chrome\/([1-5][0-9]|6[0-7])|Android\s*[4-6]\.|AFTM|AFTB|BRAVIA.*201[3-6]/i;
+    // Very old / low-power Smart TVs, old Android (<8) or missing native RAF -> Tier 0 (lite CSS)
+    var oldTvRe = /NetCast|SMART-TV|Maple|Tizen\s*[1-3]\.|Web0S.*Chrome\/([1-5][0-9]|6[0-7])|Android\s*[1-7]\.|AFTM|AFTB|BRAVIA.*201[3-6]/i;
     if (oldTvRe.test(ua) || !hasNativeRAF()) {
       return 0;
     }
-    // Mid-range TVs or low cores/RAM -> Tier 1 (balanced 30 FPS)
-    var midTvRe = /Tizen|Web0S|WebOS|BRAVIA|SmartTV|Android\s*7\.|SHIELD|MiTV|AFT/i;
-    if (midTvRe.test(ua) || (cores > 0 && cores <= 2) || (mem > 0 && mem <= 1.5)) {
+    // Any Smart TV, Android WebView / TV box, iOS/mobile, or modest CPU/RAM -> Tier 1 (balanced 30 FPS, DPR=1)
+    var midRe = /Tizen|Web0S|WebOS|BRAVIA|SmartTV|Android|SHIELD|MiTV|AFT|CrKey|iPhone|iPad|Mobile|; wv\)/i;
+    if (midRe.test(ua) || (cores > 0 && cores <= 2) || (mem > 0 && mem <= 1.5)) {
       return 1;
     }
-    // Modern desktop/mobile/box -> Tier 2 (ultra 60 FPS)
+    // Modern desktop -> Tier 2 (ultra 60 FPS)
     return 2;
   }
 
@@ -687,13 +690,109 @@
     bootDone: false,
     lampaHooked: false,
     settingsRegistered: false,
+    registeringSettings: false,
+    settingsGuard: false,
     pollingId: null,
     originalFadeOut: null,
+    pendingFadeOutCbs: [],
     originalLpStep: null,
     originalLpDestroy: null,
     activeSession: null,
     previewSession: null
   };
+
+  function getBootLockAge() {
+    try {
+      if (typeof window.localStorage !== 'undefined' && window.localStorage && typeof window.localStorage.getItem === 'function') {
+        var raw = window.localStorage.getItem(BOOT_LOCK_KEY);
+        if (!raw) return -1;
+        var ts = parseInt(raw, 10);
+        if (isNaN(ts) || ts <= 0) return -1;
+        return new Date().getTime() - ts;
+      }
+    } catch (e) {}
+    return -1;
+  }
+
+  function setBootLock() {
+    try {
+      if (typeof window.localStorage !== 'undefined' && window.localStorage && typeof window.localStorage.setItem === 'function') {
+        window.localStorage.setItem(BOOT_LOCK_KEY, String(new Date().getTime()));
+      }
+    } catch (e) {}
+  }
+
+  function clearBootLock() {
+    try {
+      if (typeof window.localStorage !== 'undefined' && window.localStorage && typeof window.localStorage.removeItem === 'function') {
+        window.localStorage.removeItem(BOOT_LOCK_KEY);
+      }
+    } catch (e) {}
+  }
+
+  function mirrorLocalStorage(key, value) {
+    try {
+      if (typeof window.localStorage !== 'undefined' && window.localStorage && typeof window.localStorage.setItem === 'function') {
+        window.localStorage.setItem(STORAGE_PREFIX + key, String(value));
+      }
+    } catch (e) {}
+  }
+
+  function flushFadeOutCallbacks() {
+    var cbs = state.pendingFadeOutCbs.slice();
+    state.pendingFadeOutCbs = [];
+    for (var i = 0; i < cbs.length; i++) {
+      try { cbs[i](); } catch (e) {}
+    }
+  }
+
+  function enableLampaControls() {
+    if (typeof window.Lampa === 'undefined' || !window.Lampa) return;
+    try {
+      if (window.Lampa.Keypad && typeof window.Lampa.Keypad.enable === 'function') {
+        window.Lampa.Keypad.enable();
+      }
+    } catch (e) {}
+    try {
+      if (window.Lampa.Screensaver && typeof window.Lampa.Screensaver.enable === 'function') {
+        window.Lampa.Screensaver.enable();
+      }
+    } catch (e) {}
+  }
+
+  function removeWelcomeElement(knownWelcome) {
+    if (knownWelcome) removeEl(knownWelcome);
+    if (typeof document !== 'undefined' && typeof document.querySelector === 'function') {
+      try {
+        var wEl = document.querySelector('.welcome');
+        if (wEl) removeEl(wEl);
+      } catch (e) {}
+    }
+  }
+
+  function emergencyCleanup(reason) {
+    safeLog('Emergency cleanup: ' + reason);
+    try {
+      if (state.activeSession && state.activeSession.rafHandle) {
+        cancelFrame(state.activeSession.rafHandle);
+      }
+      if (state.pollingId) {
+        window.clearInterval(state.pollingId);
+        state.pollingId = null;
+      }
+      restoreFadeOut();
+      removeById(ROOT_ID);
+      removeById(STYLE_MAIN_ID);
+      removeById(STYLE_CRIT_ID);
+      removeWelcomeElement(state.activeSession ? state.activeSession.welcomeEl : null);
+      state.activeSession = null;
+      state.bootDone = true;
+      clearBootLock();
+      window.show_app = true;
+      enableLampaControls();
+      flushFadeOutCallbacks();
+    } catch (e) {}
+  }
 
   // ---------------- CSS (100% LEGACY-SAFE) ----------------
 
@@ -733,7 +832,8 @@
       'border:2px solid ' + theme.accent + ';border-radius:50%;-webkit-border-radius:50%;opacity:0.28;',
       'border-top-color:transparent;border-right-color:' + theme.accent2 + ';',
       '-webkit-animation:lsSpin 4s linear infinite;animation:lsSpin 4s linear infinite;}',
-      '.ls-center{position:absolute;top:50%;left:5%;width:90%;margin-top:-72px;pointer-events:none;}',
+      '.ls-center{position:absolute;top:50%;left:5%;width:90%;margin-top:-88px;pointer-events:none;text-align:center;}',
+      '.ls-panel{display:inline-block;width:92%;max-width:520px;padding:18px 16px;background:rgba(0,0,0,0.34);border-radius:10px;-webkit-border-radius:10px;}',
       '.ls-logo{font-size:44px;font-weight:bold;letter-spacing:10px;color:' + theme.text + ';margin:0 0 8px 0;',
       'text-shadow:0 0 18px ' + theme.accent + ';}',
       '.ls-sub{font-size:12px;letter-spacing:4px;color:' + theme.muted + ';margin:0 0 26px 0;text-transform:uppercase;}',
@@ -1637,14 +1737,21 @@
       if (s.destroyed || !s.canvas || !s.ctx || s.tier === 0) return;
       var w = window.innerWidth || 1280;
       var h = window.innerHeight || 720;
-      var dpr = s.tier === 2 ? clampNum(window.devicePixelRatio || 1, 1, 2) : 1;
+      var dpr = s.tier === 2 ? clampNum(window.devicePixelRatio || 1, 1, 1.5) : 1;
+      // Hard RGBA memory cap (~8.3 MB = 1920*1080*4) to prevent OOM on 4K Smart TVs
+      var maxPixels = 1920 * 1080;
+      if (w * h * dpr * dpr > maxPixels) {
+        dpr = 1;
+      }
+      var bw = Math.min(1920, Math.max(1, Math.round(w * dpr)));
+      var bh = Math.min(1080, Math.max(1, Math.round(h * dpr)));
       try {
-        s.canvas.width = Math.round(w * dpr);
-        s.canvas.height = Math.round(h * dpr);
+        s.canvas.width = bw;
+        s.canvas.height = bh;
         s.canvas.style.width = w + 'px';
         s.canvas.style.height = h + 'px';
         if (typeof s.ctx.setTransform === 'function') {
-          s.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          s.ctx.setTransform(bw / w, 0, 0, bh / h, 0, 0);
         }
       } catch (e) {}
       s.themeData = initThemeData(theme.id, w, h, s.tier);
@@ -1672,12 +1779,12 @@
         if (realDelta > 0 && realDelta < 500) {
           s.fpsSamples.push(realDelta);
           if (s.fpsSamples.length > 24) s.fpsSamples.shift();
-          if (s.fpsSamples.length >= 12) {
+          if (s.fpsSamples.length >= 6) {
             var sum = 0;
             for (var k = 0; k < s.fpsSamples.length; k++) sum += s.fpsSamples[k];
             var avg = sum / s.fpsSamples.length;
             s.fpsDisplay = Math.round(1000 / avg);
-            if (quality === 'auto' && s.fpsSamples.length >= 15) {
+            if (quality === 'auto' && s.fpsSamples.length >= 6) {
               if (s.tier === 2 && avg > 42) {
                 s.tier = 1;
                 s.fpsSamples = [];
@@ -1762,12 +1869,11 @@
       if (s.onKeyDown) removeEv(document, 'keydown', s.onKeyDown);
       if (s.onClick && s.root) removeEv(s.root, 'click', s.onClick);
 
-      if (!s.isPreview) {
-        restoreFadeOut();
-        removeById(STYLE_CRIT_ID);
-      }
-
       var finishDom = function () {
+        if (!s.isPreview) {
+          restoreFadeOut();
+          removeById(STYLE_CRIT_ID);
+        }
         removeEl(s.root);
         removeEl(s.styleEl);
         s.root = null;
@@ -1775,13 +1881,18 @@
         s.ctx = null;
         s.canvas = null;
         if (!s.isPreview) {
+          removeWelcomeElement(s.welcomeEl);
+          s.welcomeEl = null;
           state.bootDone = true;
           state.activeSession = null;
+          clearBootLock();
           window.show_app = true;
           if (state.pollingId) {
             window.clearInterval(state.pollingId);
             state.pollingId = null;
           }
+          enableLampaControls();
+          flushFadeOutCallbacks();
         } else {
           state.previewSession = null;
         }
@@ -1841,13 +1952,13 @@
         '<canvas class="ls-cv" id="' + rootId + '_cv"></canvas>' +
         scanHtml +
         '<div class="ls-ring"></div>' +
-        '<div class="ls-center">' +
+        '<div class="ls-center"><div class="ls-panel">' +
           '<div class="ls-logo">LAMPA</div>' +
           '<div class="ls-sub">' + theme.subtitle + '</div>' +
           '<div class="ls-bar-wrap"><div class="ls-bar-fill" id="' + rootId + '_bar"></div></div>' +
           '<div class="ls-step" id="' + rootId + '_step">' + theme.steps[0] + '</div>' +
           '<div class="ls-pct" id="' + rootId + '_pct">0%</div>' +
-        '</div>' +
+        '</div></div>' +
         hintHtml +
         dbgHtml +
       '</div>';
@@ -1956,7 +2067,7 @@
       addEv(document, 'keydown', s.onKeyDown);
     } else {
       // Hard fail-safe timeout so splash can never hang Lampa
-      var failSafeMs = Math.max(minDisplayMs + 8000, 12000);
+      var failSafeMs = Math.max(minDisplayMs + 5000, 9000);
       s.failSafeTimer = window.setTimeout(function () {
         safeLog('Fail-safe timeout reached (' + failSafeMs + 'ms), forcing close');
         s.destroy(true);
@@ -1984,9 +2095,18 @@
     if (!hasJQuery() || typeof window.$.fn.fadeOut !== 'function' || state.originalFadeOut) return;
     var original = window.$.fn.fadeOut;
     state.originalFadeOut = original;
-    window.$.fn.fadeOut = function () {
+    window.$.fn.fadeOut = function (speed, easing, callback) {
       if (this && typeof this.hasClass === 'function' && this.hasClass('welcome') && state.activeSession && !state.activeSession.destroyed) {
         safeLog('Intercepted fadeOut on .welcome');
+        var cb = null;
+        if (typeof speed === 'function') cb = speed;
+        else if (typeof easing === 'function') cb = easing;
+        else if (typeof callback === 'function') cb = callback;
+        else if (speed && typeof speed === 'object' && typeof speed.complete === 'function') cb = speed.complete;
+        if (cb) {
+          var self = this;
+          state.pendingFadeOutCbs.push(function () { cb.call(self); });
+        }
         state.activeSession.requestFinish(false);
         return this;
       }
@@ -2008,6 +2128,7 @@
     if (typeof api.addComponent !== 'function' || typeof api.addParam !== 'function') return false;
 
     state.settingsRegistered = true;
+    state.registeringSettings = true;
     var st = getPack(detectLanguage()).settings;
     var icon = '<svg xmlns="http://www.w3.org/2000/svg" width="37" height="37" viewBox="0 0 37 37" fill="none">' +
       '<rect x="3" y="5" width="31" height="27" rx="4" stroke="white" stroke-width="2"/>' +
@@ -2029,6 +2150,18 @@
       try { api.addParam(cfg); } catch (e) { safeLog('addParam warning: ' + e.message); }
     }
 
+    function safeOnChange(key, value) {
+      if (state.settingsGuard || state.registeringSettings) return;
+      state.settingsGuard = true;
+      try {
+        if (typeof value !== 'undefined' && value !== null && value !== '') {
+          // Only mirror to localStorage; Lampa saves param.name in Lampa.Storage itself (avoids recursion)
+          mirrorLocalStorage(key, value);
+        }
+      } catch (e) {}
+      state.settingsGuard = false;
+    }
+
     safeAddParam({
       component: 'lampa_splash',
       param: {
@@ -2046,7 +2179,7 @@
         default: DEFAULT_THEME
       },
       field: { name: st.themeName, description: st.themeDesc },
-      onChange: function (v) { if (v) writeStorage('theme', v); }
+      onChange: function (v) { safeOnChange('theme', v); }
     });
 
     safeAddParam({
@@ -2064,7 +2197,7 @@
         default: DEFAULT_DURATION
       },
       field: { name: st.durName, description: st.durDesc },
-      onChange: function (v) { if (typeof v !== 'undefined') writeStorage('duration', v); }
+      onChange: function (v) { safeOnChange('duration', v); }
     });
 
     safeAddParam({
@@ -2081,7 +2214,7 @@
         default: DEFAULT_QUALITY
       },
       field: { name: st.qualName, description: st.qualDesc },
-      onChange: function (v) { if (v) writeStorage('quality', v); }
+      onChange: function (v) { safeOnChange('quality', v); }
     });
 
     safeAddParam({
@@ -2093,16 +2226,20 @@
         default: DEFAULT_DEBUG
       },
       field: { name: st.dbgName, description: st.dbgDesc },
-      onChange: function (v) { if (v) writeStorage('debug', v); }
+      onChange: function (v) { safeOnChange('debug', v); }
     });
 
     safeAddParam({
       component: 'lampa_splash',
       param: { name: STORAGE_PREFIX + 'preview', type: 'button' },
       field: { name: st.prevName, description: st.prevDesc },
-      onChange: function () { publicApi.preview(); }
+      onChange: function () {
+        if (state.registeringSettings || state.settingsGuard) return;
+        try { publicApi.preview(); } catch (e) { safeLog('preview error: ' + e.message); }
+      }
     });
 
+    state.registeringSettings = false;
     safeLog('Settings registered');
     return true;
   }
@@ -2160,7 +2297,7 @@
     var attempts = 0;
     state.pollingId = window.setInterval(function () {
       attempts++;
-      if (hookLampa() || attempts >= 80 || state.bootDone) {
+      if (hookLampa() || attempts >= 80) {
         window.clearInterval(state.pollingId);
         state.pollingId = null;
       }
@@ -2231,31 +2368,46 @@
     return cachedBootTheme;
   }
 
+  var bootTripped = false;
+
   function init() {
-    var appAlreadyUp = (window.show_app === true || window.appready === true);
-    var durationMs = getMinDisplayMs();
+    try {
+      var appAlreadyUp = (window.show_app === true || window.appready === true);
+      var durationMs = getMinDisplayMs();
 
-    if (appAlreadyUp || durationMs === 0) {
-      removeById(STYLE_CRIT_ID);
-      state.bootDone = true;
-      hookLampa();
-      return;
+      if (bootTripped || appAlreadyUp || durationMs === 0) {
+        removeById(STYLE_CRIT_ID);
+        state.bootDone = true;
+        waitForLampa();
+        return;
+      }
+
+      setBootLock();
+      var bootTheme = getBootTheme();
+      injectCriticalCSS(bootTheme);
+      state.activeSession = createSession({
+        isPreview: false,
+        theme: bootTheme,
+        quality: readStorage('quality', DEFAULT_QUALITY)
+      });
+      blockFadeOut();
+      waitForLampa();
+    } catch (e) {
+      emergencyCleanup('init error: ' + e.message);
     }
+  }
 
-    var bootTheme = getBootTheme();
-    injectCriticalCSS(bootTheme);
-    state.activeSession = createSession({
-      isPreview: false,
-      theme: bootTheme,
-      quality: readStorage('quality', DEFAULT_QUALITY)
-    });
-    blockFadeOut();
-    waitForLampa();
+  // Crash-loop circuit breaker: if previous boot never finished within 45s, skip splash on this launch
+  var lockAge = getBootLockAge();
+  if (lockAge >= 0 && lockAge < BOOT_LOCK_TTL_MS) {
+    bootTripped = true;
+    clearBootLock();
+    safeLog('Boot circuit breaker tripped (lockAge=' + lockAge + 'ms); skipping splash');
   }
 
   // Immediate critical CSS before DOMContentLoaded to avoid .welcome flash
-  if (!(window.show_app === true || window.appready === true) && getMinDisplayMs() > 0) {
-    injectCriticalCSS(getBootTheme());
+  if (!bootTripped && !(window.show_app === true || window.appready === true) && getMinDisplayMs() > 0) {
+    try { injectCriticalCSS(getBootTheme()); } catch (e) {}
   }
 
   if (typeof document !== 'undefined' && document.readyState === 'loading') {

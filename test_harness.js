@@ -22,7 +22,7 @@ function check(name, cond, detail) {
 
 console.log('=== 1. SYNTAX & SIZE ===');
 const sizeBytes = Buffer.byteLength(CODE, 'utf8');
-check('File size < 95 KB', sizeBytes < 95 * 1024, `${sizeBytes} B (${(sizeBytes / 1024).toFixed(1)} KB)`);
+check('File size < 105 KB', sizeBytes < 105 * 1024, `${sizeBytes} B (${(sizeBytes / 1024).toFixed(1)} KB)`);
 try {
   execFileSync(process.execPath, ['--check', PLUGIN_PATH], { stdio: 'pipe' });
   check('node --check', true);
@@ -177,16 +177,21 @@ function createEnv(opts) {
   const initialFadeOut = jq.fn.fadeOut;
 
   const lp = { stepCalls: [], destroyCalls: 0 };
+  let storageSetCalls = 0;
+  let keypadEnabled = 0;
+  let screensaverEnabled = 0;
   function buildLampa() {
     const obj = {
       Storage: {
         get(k, d) { return Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : d; },
-        set(k, v) { storage[k] = v; },
+        set(k, v) { storageSetCalls++; storage[k] = v; },
       },
       Listener: {
         follow(n, fn) { if (n === 'app') appListeners.push(fn); },
         send(n, p) { if (n === 'app') appListeners.slice().forEach(f => f(p)); },
       },
+      Keypad: { enable() { keypadEnabled++; } },
+      Screensaver: { enable() { screensaverEnabled++; } },
       LoadingProgress: {
         step(p) { lp.stepCalls.push(p); },
         destroy() { lp.destroyCalls++; },
@@ -213,9 +218,11 @@ function createEnv(opts) {
   const localStorage = opts.throwStorage ? {
     getItem() { throw new Error('SecurityError'); },
     setItem() { throw new Error('SecurityError'); },
+    removeItem() { throw new Error('SecurityError'); },
   } : {
     getItem(k) { return Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : null; },
     setItem(k, v) { storage[k] = String(v); },
+    removeItem(k) { delete storage[k]; },
   };
 
   const win = {
@@ -287,8 +294,11 @@ function createEnv(opts) {
   }
 
   return {
-    win, doc, byId, timers, intervals, rafs, components, params, errors, lp,
+    win, doc, byId, timers, intervals, rafs, components, params, errors, lp, storage,
     get obsDisconnected() { return obsDisconnected; },
+    get storageSetCalls() { return storageSetCalls; },
+    get keypadEnabled() { return keypadEnabled; },
+    get screensaverEnabled() { return screensaverEnabled; },
     get fadeOutRestored() { return opts.noJQuery ? true : win.$.fn.fadeOut === initialFadeOut; },
     get fadeOutOriginalCalls() { return fadeOutOriginalCalls; },
     runScript, flushTimers, runRafTick, injectLampa,
@@ -370,9 +380,9 @@ console.log('\n=== 4. EDGE CASES & ADAPTIVE PERF GUARD ===');
   e.doc.readyState = 'interactive';
   e.doc._emit('DOMContentLoaded');
   const sess = e.win.LampaSplash.show('cosmos', 'auto');
-  for (let i = 0; i < 18; i++) e.runRafTick(60); // 60ms/frame (~16 FPS) -> downgrade 2->1
+  for (let i = 0; i < 8; i++) e.runRafTick(60); // 60ms/frame (~16 FPS) -> downgrade 2->1
   const midTier = sess.tier;
-  for (let i = 0; i < 18; i++) e.runRafTick(70); // 70ms/frame (~14 FPS) -> downgrade 1->0
+  for (let i = 0; i < 8; i++) e.runRafTick(70); // 70ms/frame (~14 FPS) -> downgrade 1->0
   const finalTier = sess.tier;
   sess.destroy(true);
   check('Live FPS governor downgrades 2->1->0', midTier === 1 && finalTier === 0, `mid=${midTier} final=${finalTier}`);
@@ -458,6 +468,62 @@ console.log('\n=== 5. I18N (ru | ua | be | bg | en) ===');
       `lang=${gotLang} comp="${gotComp}" sub="${gotSub}"`
     );
   }
+}
+
+console.log('\n=== 6. CRASH-FIX & UNBRICKABLE REGRESSION (v1.3.0) ===');
+{
+  // 6.1 .welcome removed, intercepted fadeOut callback called, Keypad/Screensaver enabled, boot lock cleared
+  const e = createEnv({
+    readyState: 'loading',
+    storage: { lampa_splash_theme: 'biolab', lampa_splash_duration: '1.5' }
+  });
+  e.runScript();
+  e.doc.readyState = 'interactive';
+  e.doc._emit('DOMContentLoaded');
+  e.injectLampa();
+  let cbCalled = 0;
+  e.win.$('.welcome').fadeOut(400, function () { cbCalled++; });
+  e.flushTimers(2000);
+  e.flushTimers(1000);
+  check(
+    'Boot finish removes .welcome, calls fadeOut cb, enables Keypad/Screensaver, clears lock',
+    !e.doc.querySelector('.welcome') && cbCalled === 1 && e.keypadEnabled === 1 && e.screensaverEnabled === 1 && !e.storage.lampa_splash_boot_lock,
+    `welcome=${!!e.doc.querySelector('.welcome')} cb=${cbCalled} kp=${e.keypadEnabled} ss=${e.screensaverEnabled} lock=${e.storage.lampa_splash_boot_lock}`
+  );
+}
+{
+  // 6.2 Circuit breaker skips splash when recent boot lock exists
+  const e = createEnv({
+    readyState: 'loading',
+    storage: { lampa_splash_boot_lock: String(Date.now() - 5000), lampa_splash_duration: '3' }
+  });
+  e.runScript();
+  e.doc.readyState = 'interactive';
+  e.doc._emit('DOMContentLoaded');
+  e.injectLampa();
+  check(
+    'Circuit breaker skips splash on recent crash lock & clears lock',
+    !e.byId.__lampa_splash_root__ && !!e.doc.querySelector('.welcome') && !e.storage.lampa_splash_boot_lock && e.components.length === 1,
+    `root=${!!e.byId.__lampa_splash_root__} welcome=${!!e.doc.querySelector('.welcome')} lock=${e.storage.lampa_splash_boot_lock}`
+  );
+}
+{
+  // 6.3 SettingsApi onChange must NOT call Lampa.Storage.set (zero recursion)
+  const e = createEnv({ readyState: 'complete', appReady: true, lampaImmediate: true });
+  e.runScript();
+  const themeParam = e.params.find(p => p.param.name === 'lampa_splash_theme');
+  themeParam.onChange('cosmos');
+  check('SettingsApi onChange does not call Lampa.Storage.set()', e.storageSetCalls === 0 && e.storage.lampa_splash_theme === 'cosmos', `setCalls=${e.storageSetCalls}`);
+}
+{
+  // 6.4 Android TV / WebView defaults to balanced (NOT ultra)
+  const e = createEnv({
+    readyState: 'complete', appReady: true,
+    ua: 'Mozilla/5.0 (Linux; Android 12; AFTKRT Build/RS8131; wv) AppleWebKit/537.36 Chrome/110.0 Safari/537.36',
+    cores: 4, mem: 4
+  });
+  e.runScript();
+  check('Android WebView auto-tier -> balanced (anti-OOM)', e.win.LampaSplash.getTier('auto') === 'balanced', e.win.LampaSplash.getTier('auto'));
 }
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);
