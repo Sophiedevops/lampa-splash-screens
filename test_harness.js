@@ -22,7 +22,7 @@ function check(name, cond, detail) {
 
 console.log('=== 1. SYNTAX & SIZE ===');
 const sizeBytes = Buffer.byteLength(CODE, 'utf8');
-check('File size < 105 KB', sizeBytes < 105 * 1024, `${sizeBytes} B (${(sizeBytes / 1024).toFixed(1)} KB)`);
+check('File size < 145 KB', sizeBytes < 145 * 1024, `${sizeBytes} B (${(sizeBytes / 1024).toFixed(1)} KB)`);
 try {
   execFileSync(process.execPath, ['--check', PLUGIN_PATH], { stdio: 'pipe' });
   check('node --check', true);
@@ -305,8 +305,8 @@ function createEnv(opts) {
   };
 }
 
-console.log('\n=== 3. RUNTIME MATRIX: ALL 6 THEMES x 3 TIERS ===');
-const themes = ['matrix', 'fire', 'biolab', 'cosmos', 'ocean', 'retro'];
+console.log('\n=== 3. RUNTIME MATRIX: ALL 7 THEMES x 3 TIERS ===');
+const themes = ['matrix', 'fire', 'biolab', 'cosmos', 'ocean', 'retro', 'aquarium'];
 const tiers = ['lite', 'balanced', 'ultra'];
 for (const th of themes) {
   for (const q of tiers) {
@@ -433,7 +433,7 @@ console.log('\n=== 4. EDGE CASES & ADAPTIVE PERF GUARD ===');
     }
     p.destroy(true);
   }
-  check('Hold mode & multi-progress (0/50/95/100%) all 6 ultra themes', allOk, bad);
+  check('Hold mode & multi-progress (0/50/95/100%) all 7 ultra themes', allOk, bad);
 }
 
 console.log('\n=== 5. I18N (ru | ua | be | bg | en) ===');
@@ -524,6 +524,46 @@ console.log('\n=== 6. CRASH-FIX & UNBRICKABLE REGRESSION (v1.3.0) ===');
   });
   e.runScript();
   check('Android WebView auto-tier -> balanced (anti-OOM)', e.win.LampaSplash.getTier('auto') === 'balanced', e.win.LampaSplash.getTier('auto'));
+}
+{
+  // 6.5 Aquarium theme localized subtitle + organic fish drift + ships + submarine + seabed fauna check
+  const eRu = createEnv({ readyState: 'complete', appReady: true, storage: { language: 'ru' } });
+  eRu.runScript();
+  const pRu = eRu.win.LampaSplash.preview('aquarium', 'ultra', 1000);
+  const yBefore = pRu.themeData.items.map(f => f.y);
+  const sbBefore = pRu.themeData.seabed.map(s => s.x);
+  for (let t = 0; t < 15; t++) eRu.runRafTick(33);
+  const yAfter = pRu.themeData.items.map(f => f.y);
+  const sbAfter = pRu.themeData.seabed.map(s => s.x);
+  const movedVert = yBefore.filter((y, idx) => Math.abs(y - yAfter[idx]) > 1).length;
+  const sbMoved = sbBefore.filter((x, idx) => Math.abs(x - sbAfter[idx]) > 0.2).length;
+  const subRu = pRu.theme.subtitle;
+  const hasShipsAndSub = Array.isArray(pRu.themeData.ships) && pRu.themeData.ships.length === 2 && !!pRu.themeData.sub && pRu.themeData.species.length === 8;
+  const sbUltra = pRu.themeData.seabed || [];
+  const cnt = k => sbUltra.filter(s => s.kind === k).length;
+  const ultraFaunaOk = sbUltra.length === 10 && cnt('crab') === 3 && cnt('lobster') === 2 && cnt('rapana') === 5 && sbMoved >= 4;
+  pRu.destroy(true);
+
+  const eBal = createEnv({ readyState: 'complete', appReady: true, storage: { language: 'ru' } });
+  eBal.runScript();
+  const pBal = eBal.win.LampaSplash.preview('aquarium', 'balanced', 1000);
+  const sbBal = pBal.themeData.seabed || [];
+  const balCnt = k => sbBal.filter(s => s.kind === k).length;
+  const balFaunaOk = sbBal.length === 4 && balCnt('crab') === 1 && balCnt('lobster') === 1 && balCnt('rapana') === 2;
+  for (let t = 0; t < 5; t++) eBal.runRafTick(33);
+  const balNoErr = eBal.errors.length === 0;
+  pBal.destroy(true);
+
+  const eEn = createEnv({ readyState: 'complete', appReady: true, storage: { language: 'en' } });
+  eEn.runScript();
+  const pEn = eEn.win.LampaSplash.preview('aquarium', 'ultra', 1000);
+  const subEn = pEn.theme.subtitle;
+  pEn.destroy(true);
+  check(
+    'Aquarium v1.5.1 (8 species, 2 ships, submarine, seabed crabs/lobsters/rapanas, ru/en)',
+    subRu === 'ПОДВОДНЫЙ МИР' && subEn === 'UNDERWATER WORLD' && hasShipsAndSub && movedVert >= 10 && ultraFaunaOk && balFaunaOk && balNoErr && eRu.errors.length === 0,
+    `movedVert=${movedVert} sbMoved=${sbMoved} ultra=${sbUltra.length}(${cnt('crab')}/${cnt('lobster')}/${cnt('rapana')}) bal=${sbBal.length}`
+  );
 }
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

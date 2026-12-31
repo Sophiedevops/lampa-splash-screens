@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <title>Lampa Splash Screens v1.3.0 — Интерактивный стенд</title>
+  <title>Lampa Splash Screens v1.5.1 — Интерактивный стенд</title>
   <style>
     html, body {
       margin: 0;
@@ -120,8 +120,8 @@
 </head>
 <body>
   <div class="panel">
-    <h1>Lampa Unified Splash v1.3.0 — Интерактивный стенд</h1>
-    <p class="subtitle">6-слойные визуалы (Agnes AI · Cohere · KRAFTON · Synap) + авто-язык Lampa (ru · ua · be · bg · en)</p>
+    <h1>Lampa Unified Splash v1.5.1 — Интерактивный стенд</h1>
+    <p class="subtitle">7 тем (ASCII «Подводный мир»: 8 видов рыб, корабли, подлодка, крабы, омары и рапаны) + авто-язык (ru · ua · be · bg · en)</p>
 
     <div class="theme-grid" id="themeGrid">
       <button class="tcard active" data-t="biolab"><strong>Biolab</strong><span>ДНК · Клетки · ЭКГ · Сканер</span></button>
@@ -130,6 +130,7 @@
       <button class="tcard" data-t="cosmos"><strong>Cosmos / Warp</strong><span>Туманность · Планета · Кометы</span></button>
       <button class="tcard" data-t="ocean"><strong>Ocean / Глубина</strong><span>Каустика · Сонар · Медузы</span></button>
       <button class="tcard" data-t="retro"><strong>Retro / CRT</strong><span>Солнце · Горы · Сетка · VHS</span></button>
+      <button class="tcard" data-t="aquarium"><strong>Подводный мир</strong><span>Рыбы · Корабли · Подлодка · Крабы/Омары/Рапаны</span></button>
     </div>
 
     <div class="row">
@@ -160,7 +161,7 @@
 
     <div class="row">
       <button class="primary" id="btnHold">Открыть и удерживать (просмотр)</button>
-      <button class="accent" id="btnShowcase">Авто-показ всех 6 тем (по 5 сек)</button>
+      <button class="accent" id="btnShowcase">Авто-показ всех 7 тем (по 5 сек)</button>
       <button id="btnBoot">Симуляция загрузки Lampa (0→5)</button>
       <button id="btnPreview4">Превью (4 сек)</button>
     </div>
@@ -183,6 +184,7 @@
         <option value="cosmos">Cosmos</option>
         <option value="ocean">Ocean</option>
         <option value="retro">Retro</option>
+        <option value="aquarium">Aquarium (ASCII)</option>
       </select>
       <button id="fbNext">▶</button>
       <select id="fbQual">

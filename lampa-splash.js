@@ -1,7 +1,7 @@
 /*!
- * Lampa Unified Multi-Theme Adaptive Splash Plugin v1.3.0
+ * Lampa Unified Multi-Theme Adaptive Splash Plugin v1.5.1
  * Pure ES5 | Zero external deps | Legacy Smart TV safe (Tizen/WebOS/Android TV/Chromium 47+)
- * Themes: matrix | fire | biolab | cosmos | ocean | retro | random
+ * Themes: matrix | fire | biolab | cosmos | ocean | retro | aquarium | random
  * Languages (auto-detected from Lampa): ru | ua | be | bg | en
  * Adaptive Tiers: 0=lite (CSS only) | 1=balanced (30 FPS, 1 canvas) | 2=ultra (60 FPS, full FX)
  * Unbrickable: boot-lock circuit breaker + full .welcome/Keypad/fadeOut cleanup + emergencyCleanup
@@ -14,7 +14,7 @@
   }
   window.__lampaSplashPlugin = true;
 
-  var VERSION = '1.3.0';
+  var VERSION = '1.5.1';
   var BOOT_LOCK_KEY = 'lampa_splash_boot_lock';
   var BOOT_LOCK_TTL_MS = 45000;
   var STORAGE_PREFIX = 'lampa_splash_';
@@ -23,7 +23,7 @@
   var ROOT_ID = '__lampa_splash_root__';
   var PREVIEW_ID = '__lampa_splash_preview__';
 
-  var THEME_KEYS = ['matrix', 'fire', 'biolab', 'cosmos', 'ocean', 'retro'];
+  var THEME_KEYS = ['matrix', 'fire', 'biolab', 'cosmos', 'ocean', 'retro', 'aquarium'];
 
   var THEMES = {
     matrix: {
@@ -85,6 +85,16 @@
       text: '#ffe6fa',
       muted: 'rgba(255, 160, 230, 0.62)',
       font: '"Courier New", Courier, monospace'
+    },
+    aquarium: {
+      id: 'aquarium',
+      bg: '#161b1d',
+      bgGrad: 'radial-gradient(ellipse at center, #1e272b 0%, #161b1d 68%, #101416 100%)',
+      accent: '#3ee8d8',
+      accent2: '#ff9640',
+      text: '#eef7f8',
+      muted: 'rgba(170, 215, 220, 0.68)',
+      font: '"Courier New", Courier, monospace'
     }
   };
 
@@ -119,7 +129,8 @@
           matrix: 'Терминал / Matrix',
           cosmos: 'Космос / Warp',
           ocean: 'Океан / Глубина',
-          retro: 'Ретро-аркада / CRT'
+          retro: 'Ретро-аркада / CRT',
+          aquarium: 'Подводный мир (ASCII)'
         },
         durName: 'Длительность (сек)',
         durDesc: 'Минимальное время показа при запуске',
@@ -164,6 +175,10 @@
         retro: {
           subtitle: 'ВСТАВЬТЕ МОНЕТУ ДЛЯ ЗАПУСКА',
           steps: ['загрузка банков ROM...', 'синхронизация луча ЭЛТ...', 'чтение картриджей...', 'проверка монетоприёмника...', 'игрок 1 готов...', 'нажмите start']
+        },
+        aquarium: {
+          subtitle: 'ПОДВОДНЫЙ МИР',
+          steps: ['наполнение аквариума...', 'запуск косяков рыбок...', 'настройка течений...', 'подсветка кораллов и замка...', 'выпуск пузырьков...', 'добро пожаловать на риф']
         }
       }
     },
@@ -181,7 +196,8 @@
           matrix: 'Термінал / Matrix',
           cosmos: 'Космос / Warp',
           ocean: 'Океан / Глибина',
-          retro: 'Ретро-аркада / CRT'
+          retro: 'Ретро-аркада / CRT',
+          aquarium: 'Підводний світ (ASCII)'
         },
         durName: 'Тривалість (сек)',
         durDesc: 'Мінімальний час показу під час запуску',
@@ -226,6 +242,10 @@
         retro: {
           subtitle: 'ВСТАВТЕ МОНЕТУ ДЛЯ ЗАПУСКУ',
           steps: ['завантаження банків ROM...', 'синхронізація променя ЕПТ...', 'читання картриджів...', 'перевірка монетоприймача...', 'гравець 1 готовий...', 'натисніть start']
+        },
+        aquarium: {
+          subtitle: 'ПІДВОДНИЙ СВІТ',
+          steps: ['наповнення акваріума...', 'запуск зграйок рибок...', 'налаштування течій...', 'підсвічування замку...', 'випуск бульбашок...', 'ласкаво просимо на риф']
         }
       }
     },
@@ -243,7 +263,8 @@
           matrix: 'Тэрмінал / Matrix',
           cosmos: 'Космас / Warp',
           ocean: 'Акеан / Глыбіня',
-          retro: 'Рэтра-аркада / CRT'
+          retro: 'Рэтра-аркада / CRT',
+          aquarium: 'Падводны свет (ASCII)'
         },
         durName: 'Працягласць (сек)',
         durDesc: 'Мінімальны час паказу пры запуску',
@@ -288,6 +309,10 @@
         retro: {
           subtitle: 'УСТАЎЦЕ МАНЕТУ ДЛЯ ЗАПУСКУ',
           steps: ['загрузка банкаў ROM...', 'сінхранізацыя прамяня ЭПТ...', 'чытанне картрыджаў...', 'праверка манетапрымальніка...', 'гулец 1 гатовы...', 'націсніце start']
+        },
+        aquarium: {
+          subtitle: 'ПАДВОДНЫ СВЕТ',
+          steps: ['напаўненне акварыума...', 'запуск чародак рыбак...', 'наладка плыняў...', 'падсветка замка...', 'выпуск бурбалак...', 'сардэчна запрашаем на рыф']
         }
       }
     },
@@ -305,7 +330,8 @@
           matrix: 'Терминал / Matrix',
           cosmos: 'Космос / Warp',
           ocean: 'Океан / Дълбочина',
-          retro: 'Ретро-аркада / CRT'
+          retro: 'Ретро-аркада / CRT',
+          aquarium: 'Подводен свят (ASCII)'
         },
         durName: 'Продължителност (сек)',
         durDesc: 'Минимално време за показване при старт',
@@ -350,6 +376,10 @@
         retro: {
           subtitle: 'ПУСНЕТЕ МОНЕТА ЗА СТАРТ',
           steps: ['зареждане на ROM банки...', 'синхронизация на CRT лъч...', 'четене на касети...', 'проверка на монетник...', 'играч 1 е готов...', 'натиснете start']
+        },
+        aquarium: {
+          subtitle: 'ПОДВОДЕН СВЯТ',
+          steps: ['пълнене на аквариума...', 'пускане на рибките...', 'настройка на теченията...', 'осветяване на замъка...', 'пускане на мехурчета...', 'добре дошли на рифа']
         }
       }
     },
@@ -367,7 +397,8 @@
           matrix: 'Terminal / Matrix',
           cosmos: 'Cosmos / Warp',
           ocean: 'Ocean / Abyss',
-          retro: 'Retro Arcade / CRT'
+          retro: 'Retro Arcade / CRT',
+          aquarium: 'Underwater World (ASCII)'
         },
         durName: 'Duration (sec)',
         durDesc: 'Minimum display time during boot',
@@ -412,6 +443,10 @@
         retro: {
           subtitle: 'INSERT COIN TO STREAM',
           steps: ['booting rom banks...', 'syncing crt beam...', 'loading cartridges...', 'checking coin slot...', 'player 1 ready...', 'press start']
+        },
+        aquarium: {
+          subtitle: 'UNDERWATER WORLD',
+          steps: ['filling aquarium...', 'releasing fish schools...', 'tuning ocean currents...', 'lighting sunken castle...', 'spawning bubbles...', 'welcome to the reef']
         }
       }
     }
@@ -833,7 +868,7 @@
       'border-top-color:transparent;border-right-color:' + theme.accent2 + ';',
       '-webkit-animation:lsSpin 4s linear infinite;animation:lsSpin 4s linear infinite;}',
       '.ls-center{position:absolute;top:50%;left:5%;width:90%;margin-top:-88px;pointer-events:none;text-align:center;}',
-      '.ls-panel{display:inline-block;width:92%;max-width:520px;padding:18px 16px;background:rgba(0,0,0,0.34);border-radius:10px;-webkit-border-radius:10px;}',
+      '.ls-panel{display:inline-block;width:92%;max-width:520px;padding:18px 16px;background:rgba(10,16,20,0.62);border-radius:10px;-webkit-border-radius:10px;}',
       '.ls-logo{font-size:44px;font-weight:bold;letter-spacing:10px;color:' + theme.text + ';margin:0 0 8px 0;',
       'text-shadow:0 0 18px ' + theme.accent + ';}',
       '.ls-sub{font-size:12px;letter-spacing:4px;color:' + theme.muted + ';margin:0 0 26px 0;text-transform:uppercase;}',
@@ -1007,6 +1042,311 @@
       // Shooting laser streaks
       for (i = 0; i < 3; i++) {
         d.extra2.push({ y: h * (0.1 + Math.random() * 0.3), x: -120, spd: 8 + Math.random() * 6, wait: Math.random() * 5 });
+      }
+    } else if (themeId === 'aquarium') {
+      // Authentic asciiquarium species (from cmatsuoka/asciiquarium, Kirk Baucom & Joan Stark)
+      // plus classic maritime fish. Color mask: b=body, f=fin, t=tail, a=stripe/scales, e=eye (#fff)
+      d.species = [
+        // 0: minnow_tetra (asciiquarium add_old_fish #4)
+        {
+          r:  ['  __ ', '><_\'>', '   \' '],
+          rm: ['  ff ', 'tbbea', '   f '],
+          l:  [' __  ', '<\'_><', ' \'   '],
+          lm: [' ff  ', 'aebbt', ' f   ']
+        },
+        // 1: reef_clownfish (asciiquarium add_old_fish #7)
+        {
+          r:  ['  ,\\ ', '>=(\'>', '  \'/ '],
+          rm: ['  af ', 'ttaea', '  af '],
+          l:  [' /,  ', '<\')=<', ' \\\'  '],
+          lm: [' fa  ', 'aeatt', ' fa  ']
+        },
+        // 2: round_puffer (asciiquarium add_old_fish #2)
+        {
+          r:  ['    \\ ', '\\ /--\\', '>= (o>', '/ \\__/', '    / '],
+          rm: ['    f ', 't bbbb', 'tt aea', 't bbbb', '    f '],
+          l:  [' /    ', '/--\\ /', '<o) =<', '\\__/ \\', ' \\    '],
+          lm: [' f    ', 'bbbb t', 'aea tt', 'bbbb t', ' f    ']
+        },
+        // 3: medium_striped (asciiquarium add_new_fish #4)
+        {
+          r:  ['       ,--,_    ', '__    _\\.---\'-. ', '\\ \'.-"     // o\\', '/_.\'-._    \\\\  /', '       \'"--(/\'\" '],
+          rm: ['       fffff    ', 'tt    bfbbbbfbb ', 't tbbb     aa eb', 'tttbbbb    aa  b', '       bbbbfbbb '],
+          l:  ['    _,--,       ', ' .-\'---./_    __', '/o \\\\     "-.\' /', '\\  //    _.-\'._\\', ' "\'\\)--"\'       '],
+          lm: ['    fffff       ', ' bbfbbbbfb    tt', 'be aa     bbbt t', 'b  aa    bbbbttt', ' bbbfbbbb       ']
+        },
+        // 4: large_detailed (asciiquarium add_old_fish #3)
+        {
+          r:  ['       \\:.     ', '\\;,   ,;\\\\\\\\,, ', '  \\\\\\\\;;::::::o', '  ///;;:::::::<', ' /;\' \'\'/////\'\' '],
+          rm: ['       fff     ', 'ttt   bbffffbb ', '  tttbbaaaaaaae', '  tttbbaaaaaaab', ' ttt bbfffffbb '],
+          l:  ['     .:/       ', ' ,,////;,   ,;/', 'o::::::;;////  ', '<::::::;;\\\\\\\\  ', ' \'\'\\\\\\\\\\\'\' \';\\ '],
+          lm: ['     fff       ', ' bbffffbb   ttt', 'eaaaaaaabbttt  ', 'baaaaaaabbttt  ', ' bbfffffbb ttt ']
+        },
+        // 5: sleek_angelfish (asciiquarium add_old_fish #6)
+        {
+          r:  ['   \\  ', '  / \\ ', '>=_(\'>', '  \\_/ ', '   /  '],
+          rm: ['   f  ', '  b b ', 'ttbaea', '  bbb ', '   f  '],
+          l:  ['  /   ', ' / \\  ', '<\')_=<', ' \\_/  ', '  \\   '],
+          lm: ['  f   ', ' b b  ', 'aeabtt', ' bbb  ', '  f   ']
+        },
+        // 6: barracuda (fast elongated needlefish)
+        {
+          r:  ['         /\\       ', '>)==--==--==--o>- ', '         \\/       '],
+          rm: ['         ff       ', 'ttbbaabbaabbbebta ', '         ff       '],
+          l:  ['       /\\         ', ' -<o--==--==--==(<', '       \\/         '],
+          lm: ['       ff         ', ' atbebbbaabbaabbtt', '       ff         ']
+        },
+        // 7: small_shark (compact dorsal-fin shark)
+        {
+          r:  ['        |\\       ', '\\   ____| \\___   ', '>)==          o\\ ', '/   ---/  /---\'  ', '       \\_/       '],
+          rm: ['        ff       ', 't   bbbbf fbbb   ', 'ttbb          eb ', 't   bbbf  fbbba  ', '       fff       '],
+          l:  ['       /|        ', '   ___/ |____   /', ' /o          ==(<', '  \'---\\  \\---   \\', '       \\_/       '],
+          lm: ['       ff        ', '   bbbf fbbbb   t', ' be          bbtt', '  abbbf  fbbb   t', '       fff       ']
+        }
+      ];
+      // 8 vivid multi-color palettes (like asciiquarium terminal colors)
+      d.palettes = [
+        { b: '#ff6b4a', f: '#ffd166', t: '#ff9f1c', a: '#ff4757' }, // coral / gold
+        { b: '#38bdf8', f: '#818cf8', t: '#22d3ee', a: '#60a5fa' }, // sky / indigo
+        { b: '#4ade80', f: '#facc15', t: '#2dd4bf', a: '#22c55e' }, // lime / teal
+        { b: '#f472b6', f: '#c084fc', t: '#fb7185', a: '#e879f9' }, // pink / violet
+        { b: '#facc15', f: '#fb923c', t: '#fde047', a: '#f59e0b' }, // yellow / orange
+        { b: '#2dd4bf', f: '#67e8f9', t: '#34d399', a: '#5eead4' }, // aqua / mint
+        { b: '#fb7185', f: '#fda4af', t: '#f97316', a: '#ef4444' }, // crimson / rose
+        { b: '#a78bfa', f: '#38bdf8', t: '#f472b6', a: '#818cf8' }  // violet / cyan
+      ];
+      // Waterline ships: sailing ship (exact asciiquarium) + steamer tugboat with smokestack
+      d.ships = [
+        {
+          kind: 'sail',
+          r: [
+            '     |    |    |         ',
+            '    )_)  )_)  )_)        ',
+            '   )___))___))___)\\      ',
+            '  )____)____)_____)\\\\\\   ',
+            '_____|____|____|____\\\\\\\\_',
+            '\\                   /    '
+          ],
+          l: [
+            '         |    |    |     ',
+            '        (_(  (_(  (_(    ',
+            '      /(___((___((___(   ',
+            '   ///(_____(____(____(  ',
+            '_////____|____|____|_____',
+            '    \\                   /'
+          ]
+        },
+        {
+          kind: 'steam',
+          r: [
+            '       __                ',
+            '      |  |    _          ',
+            '   ___|__|___|_|___      ',
+            '  |  o   o   [__]  \\     ',
+            '__|_________________)___ ',
+            '\\______________________/ '
+          ],
+          l: [
+            '                __       ',
+            '          _    |  |      ',
+            '      ___|_|___|__|___   ',
+            '     /  [__]   o   o  |  ',
+            ' ___(_________________|__',
+            ' \\______________________/'
+          ]
+        }
+      ];
+      // Deep-zone ASCII submarine (periscope, conning tower, glowing portholes, propeller)
+      d.subR = [
+        '         __|__            ',
+        '        |     |           ',
+        '   _____|_____|________   ',
+        ' >-O   o  o  o  o   O  \\  ',
+        '   \\___________________/  '
+      ];
+      d.subL = [
+        '            __|__         ',
+        '           |     |        ',
+        '   ________|_____|_____   ',
+        '  /  O   o  o  o  o   O-< ',
+        '  \\___________________/   '
+      ];
+      // Sunken castle (bottom-right)
+      d.castle = [
+        '  [_][_][_]/\\    [_][_][_]  ',
+        '  |=._.-._/  \\._.=._.-._=|  ',
+        '  |  [_]  |  |    [_]    |  ',
+        '  |  =    |__|     =     |  ',
+        '  |  [_]  /  \\   [_]_    |  ',
+        '  |  _.-=|    |=-.   |   |  ',
+        '  |_|_|__|____|__|___|___|  '
+      ];
+      // Stratified vertical lanes + organic non-parallel swimming parameters
+      var fishCount = tier === 2 ? 22 : 11;
+      var laneSpan = (h * 0.54) / Math.max(1, fishCount);
+      for (i = 0; i < fishCount; i++) {
+        var dir = (i % 2 === 0) ? 1 : -1;
+        var sp = i % d.species.length;
+        var pal = (i * 3) % d.palettes.length;
+        var isShark = sp === 7;
+        d.items.push({
+          x: (i / fishCount) * (w + 180) - 90 + (Math.random() - 0.5) * 90,
+          y: h * 0.19 + i * laneSpan + (Math.random() - 0.5) * 28,
+          dir: dir,
+          spd: (isShark ? 44 : (22 + Math.random() * 44)) * (sp === 0 || sp === 6 ? 1.25 : 0.92),
+          vy: (Math.random() - 0.5) * 18,
+          cadence: 0.6 + Math.random() * 1.4,
+          sp: sp,
+          pal: isShark ? 1 : pal,
+          bobPh: Math.random() * 6.283,
+          bobFreq: 0.9 + Math.random() * 1.3,
+          bobAmp: 2 + Math.random() * 5,
+          steerCD: 1.5 + Math.random() * 4
+        });
+      }
+      // Surface ships (sailing ship + steamer tug)
+      var shipCount = tier === 2 ? 2 : 1;
+      for (i = 0; i < shipCount; i++) {
+        d.extra.push({
+          kind: i % 2,
+          x: i === 0 ? w * 0.16 : w * 0.68,
+          dir: i === 0 ? 1 : -1,
+          spd: i === 0 ? 19 : 25,
+          ph: Math.random() * 6.283
+        });
+      }
+      // Deep-zone submarine cruising left & right above seabed
+      d.sub = {
+        x: w * 0.25,
+        y: h * 0.77,
+        dir: 1,
+        spd: 28,
+        ph: 0.5
+      };
+      // Rising ASCII bubbles + ship smoke puffs + swaying seaweed stalks
+      var bubCount = tier === 2 ? 24 : 10;
+      for (i = 0; i < bubCount; i++) {
+        d.extra2.push({
+          kind: 'b',
+          x: Math.random() * w,
+          y: h * (0.20 + Math.random() * 0.74),
+          vy: 18 + Math.random() * 32,
+          ph: Math.random() * 6.283,
+          ch: i % 3 === 0 ? 'O' : (i % 3 === 1 ? 'o' : '.')
+        });
+      }
+      // Pre-allocated smoke puff pool for steamer tugboat
+      for (i = 0; i < 6; i++) {
+        d.extra2.push({
+          kind: 's',
+          age: i * 0.45,
+          life: 2.7,
+          ox: (Math.random() - 0.5) * 6
+        });
+      }
+      var weedCount = tier === 2 ? 14 : 7;
+      for (i = 0; i < weedCount; i++) {
+        var wxFrac = 0.03 + (i / weedCount) * 0.72;
+        var inHintZone = (wxFrac > 0.30 && wxFrac < 0.70);
+        d.extra2.push({
+          kind: 'w',
+          x: w * wxFrac + (Math.random() - 0.5) * 20,
+          segs: inHintZone ? (2 + Math.floor(Math.random() * 2)) : (4 + Math.floor(Math.random() * 5)),
+          ph: Math.random() * 6.283
+        });
+      }
+      // Seabed fauna sprites (crabs, lobsters, rapanas) — strictly ES5, zero arrow tokens
+      d.crabFrames = [
+        {
+          art: ['(\\  ___  /)', '  (o\\_/o)  ', ' / /   \\ \\ '],
+          mask: ['cc  bbb  cc', '  bebbbeb  ', ' l l   l l ']
+        },
+        {
+          art: [' (| ___ |) ', '  (o\\_/o)  ', '  / / \\ \\  '],
+          mask: [' cc bbb cc ', '  bebbbeb  ', '  l l l l  ']
+        }
+      ];
+      d.lobsterR = [
+        {
+          art: ['\\     __ __ __   __/', '>=((((((=====o)==[=<', '/      / / / /   ""\\'],
+          mask: ['t     aa aa aa   fff', 'ttbbbbbbbbbbbebccccc', 't      l l l l   fff']
+        },
+        {
+          art: ['|     __ __ __   __-', '>=((((((=====o)==[==', '|      \\ \\ \\ \\   ""-'],
+          mask: ['t     aa aa aa   fff', 'ttbbbbbbbbbbbebccccc', 't      l l l l   fff']
+        }
+      ];
+      d.lobsterL = [
+        {
+          art: ['\\__   __ __ __     /', '>=]==(o=====))))))=<', '/""   \\ \\ \\ \\      \\'],
+          mask: ['fff   aa aa aa     t', 'cccccbebbbbbbbbbbbtt', 'fff   l l l l      t']
+        },
+        {
+          art: ['-__   __ __ __     |', '==]==(o=====))))))=<', '-""   / / / /      |'],
+          mask: ['fff   aa aa aa     t', 'cccccbebbbbbbbbbbbtt', 'fff   l l l l      t']
+        }
+      ];
+      d.rapanaR = [
+        {
+          art: [' _(@)_ \' ', '(______)o'],
+          mask: [' ssass f ', 'ssssssssf']
+        },
+        {
+          art: [' _(@)_ " ', '(_(__)_)o'],
+          mask: [' ssass f ', 'ssassassf']
+        }
+      ];
+      d.rapanaL = [
+        {
+          art: [' \' _(@)_ ', 'o(______)'],
+          mask: [' f ssass ', 'fssssssss']
+        },
+        {
+          art: [' " _(@)_ ', 'o(_(__)_)'],
+          mask: [' f ssass ', 'fssassass']
+        }
+      ];
+      // Pre-allocated seabed fauna pool (bounded strictly left of sunken castle)
+      d.seabed = [];
+      var maxFaunaX = Math.max(200, w - 28 * 7.2 - 190);
+      var crabCount = tier === 2 ? 3 : 1;
+      var lobsterCount = tier === 2 ? 2 : 1;
+      var rapanaCount = tier === 2 ? 5 : 2;
+      for (i = 0; i < crabCount; i++) {
+        d.seabed.push({
+          kind: 'crab',
+          x: 36 + ((i + 0.5) / crabCount) * (maxFaunaX - 36),
+          dir: i % 2 === 0 ? 1 : -1,
+          spd: 14 + Math.random() * 10,
+          yOff: (i % 2) * 3,
+          ph: Math.random() * 6.283,
+          pauseCD: 2 + Math.random() * 4,
+          pauseT: 0
+        });
+      }
+      for (i = 0; i < lobsterCount; i++) {
+        d.seabed.push({
+          kind: 'lobster',
+          x: 40 + ((i + 0.4) / lobsterCount) * (maxFaunaX - 80),
+          dir: i % 2 === 0 ? 1 : -1,
+          spd: 18 + Math.random() * 9,
+          yOff: 5 + (i % 2) * 4,
+          ph: Math.random() * 6.283,
+          pauseCD: 3 + Math.random() * 4,
+          pauseT: 0
+        });
+      }
+      for (i = 0; i < rapanaCount; i++) {
+        d.seabed.push({
+          kind: 'rapana',
+          x: 26 + ((i + 0.35) / rapanaCount) * (maxFaunaX - 26),
+          dir: i % 2 === 0 ? 1 : -1,
+          spd: 4 + Math.random() * 3.5,
+          yOff: (i % 3) * 2,
+          ph: Math.random() * 6.283,
+          pauseCD: 4 + Math.random() * 6,
+          pauseT: 0
+        });
       }
     }
     return d;
@@ -1644,6 +1984,285 @@
 
       // Layer 6: Arcade CRT bezel brackets
       drawCornerBrackets(ctx, w, h, 34, 18, 'rgba(255,61,199,0.52)', 2);
+      return;
+    }
+
+    // ===================== AQUARIUM / UNDERWATER ASCII WORLD =====================
+    if (d.id === 'aquarium') {
+      var fontSize = ultra ? 12 : 11;
+      var cw = ultra ? 7.2 : 6.8;
+      var lh = ultra ? 12.5 : 11.5;
+      ctx.font = fontSize + 'px "Courier New", Courier, monospace';
+      ctx.textBaseline = 'top';
+      var dtSec = dt * 0.001;
+      var waterY = Math.round(h * 0.125);
+
+      // Layer 1: Animated top cyan waterline (~) & scrolling wave ripples (^^^)
+      var colsTop = Math.ceil(w / cw) + 2;
+      var waveShift = Math.floor(t * 5) % 8;
+      var waveStr = '';
+      var rip1 = '';
+      var rip2 = '';
+      for (i = 0; i < colsTop; i++) {
+        waveStr += '~';
+        var m1 = (i + waveShift) % 8;
+        rip1 += (m1 < 3 ? '^' : ' ');
+        var m2 = (i + 8 - waveShift) % 10;
+        rip2 += (m2 < 4 ? '^' : ' ');
+      }
+      ctx.fillStyle = '#3ee8d8';
+      ctx.fillText(waveStr, 0, waterY);
+      ctx.fillStyle = 'rgba(62, 232, 216, 0.55)';
+      ctx.fillText(rip1, 0, waterY + lh);
+      if (ultra) {
+        ctx.fillStyle = 'rgba(62, 232, 216, 0.30)';
+        ctx.fillText(rip2, 0, waterY + lh * 2);
+      }
+
+      // Layer 2: Unmistakable sailing ship & steamer tugboat on top waterline (+ animated smoke)
+      for (i = 0; i < d.extra.length; i++) {
+        var sh = d.extra[i];
+        sh.x += sh.dir * sh.spd * (1 + p * 0.35) * dtSec;
+        if (sh.dir > 0 && sh.x > w + 210) sh.x = -200;
+        if (sh.dir < 0 && sh.x < -210) sh.x = w + 190;
+        var sSpec = d.ships[sh.kind];
+        var sArt = sh.dir > 0 ? sSpec.r : sSpec.l;
+        var sy = waterY - sArt.length * lh + lh * 1.15 + Math.sin(t * 1.9 + sh.ph) * 2.5;
+        for (j = 0; j < sArt.length; j++) {
+          if (sSpec.kind === 'sail') {
+            ctx.fillStyle = j === 0 ? '#f87171' : (j <= 3 ? '#f1f5f9' : '#d97706');
+          } else {
+            ctx.fillStyle = j <= 1 ? '#ef4444' : (j <= 3 ? '#e2e8f0' : '#f59e0b');
+          }
+          ctx.fillText(sArt[j], sh.x, sy + j * lh);
+        }
+        // Steamer smoke puffs rising from smokestack
+        if (sSpec.kind === 'steam') {
+          var stackX = sh.x + (sh.dir > 0 ? 7.5 : 15.5) * cw;
+          for (j = 0; j < d.extra2.length; j++) {
+            var sm = d.extra2[j];
+            if (sm.kind !== 's') continue;
+            sm.age += dtSec;
+            if (sm.age > sm.life) sm.age = 0;
+            var fracS = sm.age / sm.life;
+            var smY = sy - lh * (0.4 + fracS * 2.4);
+            var smX = stackX - sh.dir * fracS * 26 + Math.sin(t * 3 + j) * 3 + sm.ox;
+            var smA = (1 - fracS) * 0.72;
+            ctx.fillStyle = 'rgba(203,213,225,' + smA.toFixed(2) + ')';
+            ctx.fillText(fracS < 0.35 ? 'o' : (fracS < 0.7 ? 'O' : '~'), smX, smY);
+          }
+        }
+      }
+
+      // Layer 3: Swaying green ASCII seaweed stalks along bottom
+      for (i = 0; i < d.extra2.length; i++) {
+        it = d.extra2[i];
+        if (it.kind === 'w') {
+          ctx.fillStyle = '#4ade80';
+          for (j = 0; j < it.segs; j++) {
+            var sw = Math.sin(t * 2.1 + it.ph + j * 0.6) > 0 ? ')' : '(';
+            var wx = it.x + Math.sin(t * 1.6 + it.ph + j * 0.4) * 3;
+            ctx.fillText(sw, wx, h - 18 - j * lh);
+          }
+        }
+      }
+
+      // Layer 4: Sunken ASCII castle in bottom-right with fluttering red flag
+      var casW = 28 * cw;
+      var casH = d.castle.length * lh;
+      var casX = w - casW - 18;
+      var casY = h - casH - 10;
+      if (casX > 120) {
+        var flagY = casY - lh * 2;
+        var flagGlyph = Math.sin(t * 5) > 0 ? '|~~' : '|>>';
+        ctx.fillStyle = '#d1d5db';
+        ctx.fillText('|', casX + 12 * cw, casY - lh);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillText(flagGlyph, casX + 12 * cw, flagY);
+        for (j = 0; j < d.castle.length; j++) {
+          ctx.fillStyle = j === 0 ? '#f59e0b' : (j === 1 ? '#fb923c' : '#94a3b8');
+          ctx.fillText(d.castle[j], casX, casY + j * lh);
+        }
+      }
+
+      // Layer 4b: Seabed fauna (crabs, lobsters, rapanas) left of sunken castle
+      var sandLine = '';
+      var sandCols = Math.ceil(w / cw);
+      for (i = 0; i < sandCols; i++) {
+        sandLine += (i % 11 === 0 ? '_' : (i % 7 === 0 ? '.' : ' '));
+      }
+      ctx.fillStyle = 'rgba(217, 179, 108, 0.28)';
+      ctx.fillText(sandLine, 0, h - 13);
+
+      if (d.seabed && d.seabed.length) {
+        var faunaMinX = 16;
+        var faunaMaxX = Math.max(180, w - casW - 48);
+        for (i = 0; i < d.seabed.length; i++) {
+          var fb = d.seabed[i];
+          var spW = fb.kind === 'lobster' ? 20 * cw : (fb.kind === 'crab' ? 11 * cw : 9 * cw);
+          var fRight = Math.max(faunaMinX + 40, faunaMaxX - spW);
+
+          // Organic walk / pause cycle
+          if (fb.pauseT > 0) {
+            fb.pauseT -= dtSec;
+          } else {
+            fb.x += fb.dir * fb.spd * (1 + p * 0.2) * dtSec;
+            fb.pauseCD -= dtSec;
+            if (fb.pauseCD <= 0) {
+              fb.pauseT = fb.kind === 'rapana' ? (0.8 + Math.random() * 1.4) : (0.5 + Math.random() * 1.1);
+              fb.pauseCD = (fb.kind === 'rapana' ? 4 : 2.5) + Math.random() * 4;
+            }
+          }
+          if (fb.x < faunaMinX) { fb.x = faunaMinX; fb.dir = 1; }
+          else if (fb.x > fRight) { fb.x = fRight; fb.dir = -1; }
+
+          var frameIdx;
+          var fSprite;
+          if (fb.kind === 'crab') {
+            frameIdx = fb.pauseT > 0
+              ? (Math.floor(t * 7 + fb.ph) % 2)
+              : (Math.floor(t * 4.5 + fb.ph) % 2);
+            fSprite = d.crabFrames[frameIdx];
+          } else if (fb.kind === 'lobster') {
+            frameIdx = Math.floor(t * 3.8 + fb.ph) % 2;
+            fSprite = fb.dir > 0 ? d.lobsterR[frameIdx] : d.lobsterL[frameIdx];
+          } else {
+            frameIdx = Math.floor(t * 1.8 + fb.ph) % 2;
+            fSprite = fb.dir > 0 ? d.rapanaR[frameIdx] : d.rapanaL[frameIdx];
+          }
+
+          var fRows = fSprite.art.length;
+          var fBaseY = h - 14 - fRows * lh - fb.yOff + (fb.kind === 'crab' && fb.pauseT <= 0 ? Math.sin(t * 9 + fb.ph) * 0.9 : 0);
+          for (j = 0; j < fRows; j++) {
+            var fStr = fSprite.art[j];
+            var fMsk = fSprite.mask[j];
+            var fRowY = fBaseY + j * lh;
+            for (var fc = 0; fc < fStr.length; fc++) {
+              var fch = fStr.charAt(fc);
+              if (fch === ' ') continue;
+              var fmk = fMsk ? fMsk.charAt(fc) : 'b';
+              if (fmk === 'e') ctx.fillStyle = '#ffffff';
+              else if (fb.kind === 'crab') {
+                ctx.fillStyle = fmk === 'c' ? '#fb7185' : (fmk === 'l' ? '#f97316' : '#ef4444');
+              } else if (fb.kind === 'lobster') {
+                ctx.fillStyle = fmk === 'c' ? '#fb7185' : (fmk === 't' ? '#ea580c' : (fmk === 'f' || fmk === 'l' ? '#f97316' : (fmk === 'a' ? '#ef4444' : '#dc2626')));
+              } else {
+                ctx.fillStyle = fmk === 'a' ? '#fde68a' : (fmk === 'f' ? '#fef3c7' : (fch === '(' || fch === ')' ? '#d97706' : '#fbbf24'));
+              }
+              ctx.fillText(fch, fb.x + fc * cw, fRowY);
+            }
+          }
+        }
+      }
+
+      // Layer 5: Deep-zone cruising ASCII submarine (periscope, portholes, spinning propeller)
+      if (d.sub) {
+        var sb = d.sub;
+        sb.x += sb.dir * sb.spd * (1 + p * 0.3) * dtSec;
+        if (sb.dir > 0 && sb.x > w + 220) { sb.dir = -1; sb.y = h * (0.71 + Math.random() * 0.08); }
+        if (sb.dir < 0 && sb.x < -220) { sb.dir = 1; sb.y = h * (0.71 + Math.random() * 0.08); }
+        var subArt = sb.dir > 0 ? d.subR : d.subL;
+        var sby = sb.y + Math.sin(t * 1.1 + sb.ph) * 5;
+        for (j = 0; j < subArt.length; j++) {
+          var sRow = subArt[j];
+          for (var sc = 0; sc < sRow.length; sc++) {
+            var sch = sRow.charAt(sc);
+            if (sch === ' ') continue;
+            if (sch === 'o' || sch === 'O') ctx.fillStyle = '#fef08a';
+            else if (j <= 1) ctx.fillStyle = '#94a3b8';
+            else ctx.fillStyle = '#eab308';
+            ctx.fillText(sch, sb.x + sc * cw, sby + j * lh);
+          }
+        }
+        // Animated propeller wake bubbles
+        var propX = sb.x + (sb.dir > 0 ? -1.2 : 25.5) * cw;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(Math.floor(t * 12) % 2 === 0 ? '*' : 'x', propX, sby + 3 * lh);
+        ctx.fillStyle = 'rgba(180,240,255,0.65)';
+        ctx.fillText('o  .  O', propX - sb.dir * (3 * cw + (Math.floor(t * 10) % 10)), sby + 3 * lh);
+      }
+
+      // Layer 6: Organic non-parallel school of authentic asciiquarium fish
+      var yMin = waterY + lh * 3.5;
+      var yMax = h * 0.67;
+      var speedMul = 1 + p * 0.45;
+      for (i = 0; i < d.items.length; i++) {
+        var fi = d.items[i];
+        fi.steerCD -= dtSec;
+        if (fi.steerCD <= 0) {
+          fi.vy += (Math.random() - 0.5) * 20;
+          fi.vy = clampNum(fi.vy, -24, 24);
+          fi.steerCD = 2 + Math.random() * 4;
+        }
+        for (j = i + 1; j < d.items.length; j++) {
+          var fj = d.items[j];
+          if (fi.dir === fj.dir) {
+            var dxp = Math.abs(fi.x - fj.x);
+            var dyp = fi.y - fj.y;
+            if (dxp < 145 && Math.abs(dyp) < 54) {
+              var nudge = (dyp >= 0 ? 1 : -1) * 22 * dtSec;
+              fi.vy = clampNum(fi.vy + nudge, -28, 28);
+              fj.vy = clampNum(fj.vy - nudge, -28, 28);
+            }
+          }
+        }
+      }
+
+      for (i = 0; i < d.items.length; i++) {
+        it = d.items[i];
+        var cadence = 0.76 + 0.34 * Math.sin(t * it.cadence + it.bobPh);
+        it.x += it.dir * it.spd * cadence * speedMul * dtSec;
+        it.y += it.vy * dtSec;
+        if (it.y < yMin) { it.y = yMin; it.vy = Math.abs(it.vy) * 0.7 + 4; }
+        else if (it.y > yMax) { it.y = yMax; it.vy = -Math.abs(it.vy) * 0.7 - 4; }
+
+        if (it.dir > 0 && it.x > w + 160) {
+          it.x = -150;
+          it.y = yMin + Math.random() * (yMax - yMin);
+          it.vy = (Math.random() - 0.5) * 22;
+        } else if (it.dir < 0 && it.x < -160) {
+          it.x = w + 140;
+          it.y = yMin + Math.random() * (yMax - yMin);
+          it.vy = (Math.random() - 0.5) * 22;
+        }
+        var spec = d.species[it.sp];
+        var pal = d.palettes[it.pal];
+        var art = it.dir > 0 ? spec.r : spec.l;
+        var mask = it.dir > 0 ? spec.rm : spec.lm;
+        var fy = it.y + Math.sin(t * it.bobFreq + it.bobPh) * it.bobAmp;
+        for (j = 0; j < art.length; j++) {
+          var rowStr = art[j];
+          var rowMask = mask[j];
+          var ry = fy + j * lh;
+          for (var cIdx = 0; cIdx < rowStr.length; cIdx++) {
+            var ch = rowStr.charAt(cIdx);
+            if (ch === ' ') continue;
+            var mk = rowMask ? rowMask.charAt(cIdx) : 'b';
+            if (mk === 'e') ctx.fillStyle = '#ffffff';
+            else if (mk === 'f') ctx.fillStyle = pal.f;
+            else if (mk === 't') ctx.fillStyle = pal.t;
+            else if (mk === 'a') ctx.fillStyle = pal.a;
+            else ctx.fillStyle = pal.b;
+            ctx.fillText(ch, it.x + cIdx * cw, ry);
+          }
+        }
+      }
+
+      // Layer 7: Rising ASCII bubbles
+      for (i = 0; i < d.extra2.length; i++) {
+        it = d.extra2[i];
+        if (it.kind === 'b') {
+          it.y -= it.vy * dtSec;
+          if (it.y < waterY + lh * 2) {
+            it.y = h - 20;
+            it.x = Math.random() * w;
+          }
+          var bx = it.x + Math.sin(t * 2.4 + it.ph) * 5;
+          ctx.fillStyle = it.ch === 'O' ? '#67e8f9' : 'rgba(180, 240, 250, 0.72)';
+          ctx.fillText(it.ch, bx, it.y);
+        }
+      }
+      ctx.textBaseline = 'alphabetic';
     }
   }
 
@@ -2174,6 +2793,7 @@
           cosmos: st.themes.cosmos,
           ocean: st.themes.ocean,
           retro: st.themes.retro,
+          aquarium: st.themes.aquarium,
           random: st.themeRandom
         },
         default: DEFAULT_THEME
